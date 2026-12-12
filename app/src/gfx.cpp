@@ -37,6 +37,8 @@ IDWriteFactory* DWrite() {
 
 IDWriteTextFormat* Font(float size, DWRITE_FONT_WEIGHT weight, DWRITE_TEXT_ALIGNMENT align) {
     static std::map<std::tuple<int, int, int>, IDWriteTextFormat*> cache;
+    // A size of 0 makes CreateTextFormat fail, and DrawText with a null format crashes inside d2d1.
+    if (!(size >= 1.0f)) size = 1.0f;
     const auto key = std::make_tuple(static_cast<int>(size * 100), static_cast<int>(weight), static_cast<int>(align));
     auto it = cache.find(key);
     if (it != cache.end()) return it->second;

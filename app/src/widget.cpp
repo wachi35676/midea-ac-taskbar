@@ -103,7 +103,11 @@ bool ReducedMotion() {
     return !on;
 }
 
-float ScaleOf(HWND bar) { return GetDpiForWindow(bar ? bar : GetDesktopWindow()) / 96.0f; }
+float ScaleOf(HWND bar) {
+    // A taskbar that has just gone (monitor off or unplugged, Explorer restarting) reports 0 DPI.
+    const UINT dpi = GetDpiForWindow(bar ? bar : GetDesktopWindow());
+    return dpi ? dpi / 96.0f : 1.0f;
+}
 
 Strip* Find(HWND wnd) {
     for (auto& s : g_strips) if (s->wnd == wnd) return s.get();
@@ -119,9 +123,9 @@ int MeasureWidth(float s) {
 }
 
 void Render(Strip& st) {
-    if (!st.wnd) return;
-    RECT rc;
-    GetClientRect(st.wnd, &rc);
+    if (!st.wnd || !IsWindow(st.bar)) return;  // the next tick removes a strip whose taskbar is gone
+    RECT rc{};
+    if (!GetClientRect(st.wnd, &rc)) return;
     const int w = rc.right, h = rc.bottom;
     if (w <= 0 || h <= 0) return;
     const float s = ScaleOf(st.bar);
