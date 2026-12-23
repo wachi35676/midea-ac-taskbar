@@ -54,6 +54,29 @@ IDWriteTextFormat* Font(float size, DWRITE_FONT_WEIGHT weight, DWRITE_TEXT_ALIGN
     return f;
 }
 
+IDWriteTextFormat* IconFont(float size) {
+    static std::map<int, IDWriteTextFormat*> cache;
+    static const wchar_t* family = [] {
+        IDWriteFontCollection* fonts = nullptr;
+        UINT32 index = 0;
+        BOOL fluent = FALSE;
+        if (SUCCEEDED(DWrite()->GetSystemFontCollection(&fonts)) && fonts) {
+            fonts->FindFamilyName(L"Segoe Fluent Icons", &index, &fluent);
+            fonts->Release();
+        }
+        return fluent ? L"Segoe Fluent Icons" : L"Segoe MDL2 Assets";
+    }();
+    if (!(size >= 1.0f)) size = 1.0f;  // see Font()
+    IDWriteTextFormat*& f = cache[static_cast<int>(size * 100)];
+    if (!f && SUCCEEDED(DWrite()->CreateTextFormat(family, nullptr, DWRITE_FONT_WEIGHT_NORMAL, DWRITE_FONT_STYLE_NORMAL,
+                                                   DWRITE_FONT_STRETCH_NORMAL, size, L"en-us", &f))) {
+        f->SetTextAlignment(DWRITE_TEXT_ALIGNMENT_CENTER);
+        f->SetParagraphAlignment(DWRITE_PARAGRAPH_ALIGNMENT_CENTER);
+        f->SetWordWrapping(DWRITE_WORD_WRAPPING_NO_WRAP);
+    }
+    return f;
+}
+
 float TextWidth(const std::wstring& text, IDWriteTextFormat* f) {
     IDWriteTextLayout* l = nullptr;
     if (FAILED(DWrite()->CreateTextLayout(text.c_str(), static_cast<UINT32>(text.size()), f, 10000, 100, &l))) return 0;

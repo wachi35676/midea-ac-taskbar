@@ -116,6 +116,7 @@ Strip* Find(HWND wnd) {
 
 // Desired width in pixels (per DPI) for the current text.
 int MeasureWidth(float s) {
+    if (g_model.symbol) return static_cast<int>(std::ceil(10 * s + 42 * s + 7 * s + 18 * s + 11 * s));  // the symbol instead of text
     const float w1 = gfx::TextWidth(g_model.line1, gfx::Font(15 * s, DWRITE_FONT_WEIGHT_SEMI_BOLD));
     const float w2 = gfx::TextWidth(g_model.line2, gfx::Font(11.5f * s));
     // pill padding + glyph (42x28, a 3D unit with its air below) + gap + text + pill padding
@@ -171,8 +172,14 @@ void Render(Strip& st) {
         c2.a = g_light ? 0.68f : 0.72f;
         if (g_model.dim) c2.a = 0.55f;  // the room temperature stays readable when the AC is off
         if (g_model.alert) c1 = gfx::Rgb(0xFF5A5A);
-        br->SetColor(c1);
         const float mid = h / 2.0f;
+        IDWriteTextFormat* icons = g_model.symbol ? gfx::IconFont(16 * s) : nullptr;
+        if (icons) {
+            br->SetColor(c2);
+            const float sx = ix + gw + 7 * s;
+            rt->DrawText(&g_model.symbol, 1, icons, D2D1::RectF(sx, mid - 9 * s, sx + 18 * s, mid + 9 * s), br);
+        }
+        br->SetColor(c1);
         rt->DrawText(g_model.line1.c_str(), static_cast<UINT32>(g_model.line1.size()),
                      gfx::Font(15 * s, DWRITE_FONT_WEIGHT_SEMI_BOLD), D2D1::RectF(tx, mid - 19 * s, w * 1.0f, mid + 1 * s), br);
         br->SetColor(c2);
@@ -341,7 +348,7 @@ bool Create(HINSTANCE inst, HWND notify, UINT clickMsg, UINT menuMsg) {
         RegisterClassW(&wc);
         registered = true;
     }
-    if (g_model.line1.empty()) { g_model.scene.power = 0; g_model.line1 = L"AC"; g_model.line2 = L"Connecting…"; g_model.dim = true; }
+    if (g_model.line1.empty() && !g_model.symbol) { g_model.scene.power = 0; g_model.symbol = kSymbolConnecting; g_model.dim = true; }
     g_width = MeasureWidth(ScaleOf(main));
 
     g_tip = CreateWindowExW(WS_EX_TOPMOST, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX,

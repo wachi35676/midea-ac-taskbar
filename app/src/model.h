@@ -87,7 +87,8 @@ inline std::wstring Power(int w) {
 }
 
 // What the taskbar strip says and how its glyph moves. Running: "Cooling to 24°" / "Room 26.3° · 1.2 kW",
-// animated. Off: "Off" / "Room 24.6°", still. Offline / not set up: a quiet grey glyph.
+// animated. Off: "Off" / "Room 24.6°", still. Offline: a grey glyph and a crossed-out network symbol, no text
+// (the tooltip and the panel say it in words). Not set up: a grey glyph and "Not set up".
 inline StripModel Strip(const Snapshot& snap) {
     StripModel m;
     const auto& s = snap.state;
@@ -105,8 +106,7 @@ inline StripModel Strip(const Snapshot& snap) {
     if (!snap.hasData || (snap.status != Snapshot::Status::Online && snap.status != Snapshot::Status::Connecting)) {
         m.scene.online = snap.status == Snapshot::Status::Connecting;
         m.scene.power = 0;
-        m.line1 = L"AC";
-        m.line2 = snap.status == Snapshot::Status::Connecting ? L"Connecting…" : L"Can't reach it";
+        m.symbol = snap.status == Snapshot::Status::Connecting ? kSymbolConnecting : kSymbolOffline;
         m.dim = true;
         m.tooltip = snap.status == Snapshot::Status::Connecting ? L"Connecting to the air conditioner…"
                                                                  : L"Can't reach the air conditioner. Retrying.";

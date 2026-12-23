@@ -10,7 +10,7 @@ the left end. It steps past other apps' strips, such as open-battery's, on eithe
 - A small Fluent-3D style AC glyph (44x20, from the art module) plus two lines of text, in a soft pill.
 - Running: the glyph's display and air wisps glow in the mode colour. The room temperature is big (`26.3°`), with `Heat → 30°` under it.
 - Off: the glyph is still, its display dark. `24.6°` / `AC off`.
-- Offline: the glyph is grey. `AC` / `Can't reach it`.
+- Offline: the glyph is grey, with a crossed-out network symbol beside it and no text, so the strip stays small. The tooltip and the panel say it in words. Connecting: the plain Wi-Fi symbol.
 - The tooltip carries the long form (`Heating to 30°`, outside temperature, watts).
 
 **Click panel**: fixed size, **392 × 776 DIPs** at 100 % (scaled down to fit a short work area). It never resizes or scrolls. From top to bottom:

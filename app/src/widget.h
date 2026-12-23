@@ -9,10 +9,14 @@
 #include "art.h"
 #include "gfx.h"
 
+constexpr wchar_t kSymbolConnecting = 0xE701;  // Wi-Fi
+constexpr wchar_t kSymbolOffline = 0xF384;     // no network
+
 struct StripModel {
     art::Scene scene;           // drives the tiny animated AC glyph (mode, power, fan, online)
     bool animate = false;       // AC running: animate the glyph at 30 fps; otherwise fully still
     std::wstring line1, line2;  // "Cooling to 24°" / "Room 26.3° · 1.2 kW"
+    wchar_t symbol = 0;         // no connection: this icon-font symbol replaces the text, so the strip stays small
     bool dim = false;           // off or offline
     bool alert = false;         // error code
     std::wstring tooltip;

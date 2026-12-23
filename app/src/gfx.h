@@ -15,6 +15,8 @@ IDWriteFactory* DWrite();
 // Cached text format (family, size in DIPs, weight). Never release the result.
 IDWriteTextFormat* Font(float size, DWRITE_FONT_WEIGHT weight = DWRITE_FONT_WEIGHT_NORMAL,
                         DWRITE_TEXT_ALIGNMENT align = DWRITE_TEXT_ALIGNMENT_LEADING);
+// Cached format for the Windows icon font (Segoe Fluent Icons, or MDL2 Assets on Windows 10), centred.
+IDWriteTextFormat* IconFont(float size);
 // Width of `text` in DIPs.
 float TextWidth(const std::wstring& text, IDWriteTextFormat* f);
 

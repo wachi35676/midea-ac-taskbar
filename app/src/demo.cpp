@@ -48,6 +48,10 @@ Snapshot MakeSnapshot(const std::wstring& mode) {
         s.status = Snapshot::Status::Offline;
         s.error = "no response from the AC";
     }
+    if (mode == L"connecting") {
+        s.status = Snapshot::Status::Connecting;
+        s.hasData = false;
+    }
     if (unpaired) {
         s.status = Snapshot::Status::NoCredentials;
         s.hasData = false;
