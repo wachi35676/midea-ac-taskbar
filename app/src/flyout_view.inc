@@ -347,7 +347,7 @@ std::wstring Clock(int minutes) {
 
 // Hover keys (stable across frames).
 enum KeyBase { KPower = 1, KTempDown, KTempUp, KMode = 10, KTab = 20, KFan = 30, KSlider = 40, KSwingV = 41, KSwingH = 42,
-               KVPos = 50, KHPos = 60, KFeature = 70, KRefresh = 90, KClean = 91, KSleep = 100, KSched = 130, KAdd = 150, KDraft = 160 };
+               KVPos = 50, KHPos = 60, KFeature = 70, KRefresh = 90, KClean = 91, KCleanCancel = 92, KSleep = 100, KSched = 130, KAdd = 150, KDraft = 160 };
 
 // ---------------- scene card: illustration, status chip, power ----------------
 void SceneCard(Painter& p) {
@@ -577,6 +577,24 @@ void Heading(Painter& p, float y, const wchar_t* text, float a) {
     p.Text(text, p.R(kPad, y, kWidth - kPad, y + 18), 12, WithAlpha(p.th.sub, a), DWRITE_FONT_WEIGHT_SEMI_BOLD);
 }
 
+// Self-clean: start it (with a confirmation, because heating and cooling stop meanwhile) or see that it's running.
+void CleanBar(Painter& p, float a) {
+    const bool online = Online(), running = online && g_snap.state.selfCleanActive, ask = online && !running && g_confirmClean;
+    const float x0 = kPad, x1 = kWidth - kPad, y0 = 720, y1 = 760, fa = a * (online ? 1.0f : 0.35f);
+    const D2D1_RECT_F bar = p.R(x0, y0, x1, y1);
+    p.Fill(bar, 8, WithAlpha(running ? p.th.accentSoft : p.th.control, a));
+    if (running) p.Outline(bar, 8, WithAlpha(p.th.accent, 0.9f * a));
+    art::DrawGlyph(p.rt, art::Glyph::SelfClean, p.R(x0 + 12, y0 + 10, x0 + 32, y0 + 30), WithAlpha(running ? p.th.accent : p.th.text, fa));
+    const float tx1 = running ? x1 - 8 : ask ? x1 - 138 : x1 - 76;
+    p.Text(running ? L"Cleaning now" : ask ? L"Start self-clean?" : L"Self-clean", p.R(x0 + 42, y0 + 3, tx1, y0 + 21), 12.5f,
+           WithAlpha(p.th.text, fa), DWRITE_FONT_WEIGHT_SEMI_BOLD);
+    p.Text(running ? L"No heating or cooling until it's done" : ask ? L"Stops heating and cooling" : L"Cleans the inside of the indoor unit",
+           p.R(x0 + 42, y0 + 20, tx1, y0 + 37), 11.5f, WithAlpha(p.th.sub, fa));
+    if (running) return;
+    if (ask) TextButton(p, p.R(x1 - 132, y0 + 6, x1 - 70, y1 - 6), L"Cancel", Act::SelfClean, 0, KCleanCancel, true, a, 0);
+    TextButton(p, p.R(x1 - 64, y0 + 6, x1 - 6, y1 - 6), L"Start", Act::SelfClean, 1, KClean, online, a, ask ? 1 : 0);
+}
+
 // ---------------- Controls: fan, air direction and features on one page ----------------
 void ControlsTab(Painter& p, float a) {
     const auto& st = g_snap.state;
@@ -661,9 +679,9 @@ void ControlsTab(Painter& p, float a) {
         }
     }
 
-    // ---- Features: up to eight tiles
+    // ---- Features: up to eight tiles, and the self-clean bar under them
     Heading(p, 584, L"Features", a);
-    const float tgap = 6, tw = (kWidth - 2 * kPad - 3 * tgap) / 4, th = 56;
+    const float tgap = 6, tw = (kWidth - 2 * kPad - 3 * tgap) / 4, th = 50;
     int slot = 0;
     bool needsPowerShown = false;
     for (int i = 0; i < static_cast<int>(std::size(kFeatures)); ++i) {
@@ -687,12 +705,14 @@ void ControlsTab(Painter& p, float a) {
         p.Fill(r, 8, WithAlpha(p.ControlBg(active, key, enabled), a));
         if (active) p.Outline(r, 8, WithAlpha(p.th.accent, 0.9f * a));
         const float fa = a * (enabled ? 1.0f : 0.35f);
-        art::DrawGlyph(p.rt, f.glyph, p.R(x + tw / 2 - 10, y + 8, x + tw / 2 + 10, y + 28), WithAlpha(active ? p.th.accent : p.th.text, fa), GlyphTime(key));
-        p.Text(f.label, p.R(x + 2, y + 32, x + tw - 2, y + 51), 11.5f, WithAlpha(active ? p.th.text : p.th.sub, fa),
+        art::DrawGlyph(p.rt, f.glyph, p.R(x + tw / 2 - 10, y + 6, x + tw / 2 + 10, y + 26), WithAlpha(active ? p.th.accent : p.th.text, fa), GlyphTime(key));
+        p.Text(f.label, p.R(x + 2, y + 28, x + tw - 2, y + 47), 11.5f, WithAlpha(active ? p.th.text : p.th.sub, fa),
                active ? DWRITE_FONT_WEIGHT_SEMI_BOLD : DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_CENTER);
     }
     if (needsPowerShown && online)
-        p.Text(L"Eco, Turbo and Sleep work while the AC is running.", p.R(kPad, 740, kWidth - kPad, 758), 11.5f, WithAlpha(p.th.sub, a));
+        p.Text(L"Eco, Turbo and Sleep need the AC on", p.R(kPad + 80, 584, kWidth - kPad, 602), 11.5f, WithAlpha(p.th.sub, a),
+               DWRITE_FONT_WEIGHT_NORMAL, DWRITE_TEXT_ALIGNMENT_TRAILING);
+    if (!caps.received || caps.selfClean) CleanBar(p, a);
 }
 
 // ---------------- Schedule ----------------
@@ -960,17 +980,10 @@ void DetailsTab(Painter& p, float a) {
     const float x0 = kPad, x1 = kWidth - kPad;
     const float ca = a * (online ? 1.0f : 0.6f);
 
-    // ---- header: when it was last read, and the two actions
+    // ---- header: when it was last read, and a refresh
     const std::wstring read = L"Last read " + Wide(g_snap.updatedAt.empty() ? std::string("--") : g_snap.updatedAt);
-    const bool cleanOk = online && g_snap.caps.selfClean;
-    if (g_confirmClean) {
-        p.Text(L"Self-clean takes a while; no cooling or heating meanwhile.", p.R(x0, 396, x1 - 104, 420), 11.5f, WithAlpha(p.th.text, a));
-        TextButton(p, p.R(x1 - 96, 396, x1, 422), L"Start clean", Act::SelfClean, 0, KClean, cleanOk, a, 2);
-    } else {
-        p.Text(read, p.R(x0, 396, x1 - 170, 422), 11.5f, WithAlpha(p.th.sub, a));
-        TextButton(p, p.R(x1 - 164, 396, x1 - 92, 422), L"Refresh", Act::Refresh, 0, KRefresh, true, a, 0);
-        TextButton(p, p.R(x1 - 84, 396, x1, 422), L"Self-clean", Act::SelfClean, 0, KClean, cleanOk, a, 0);
-    }
+    p.Text(read, p.R(x0, 396, x1 - 84, 422), 11.5f, WithAlpha(p.th.sub, a));
+    TextButton(p, p.R(x1 - 72, 396, x1, 422), L"Refresh", Act::Refresh, 0, KRefresh, true, a, 0);
 
     // ---- power: the live draw, and the last ten minutes of it
     {
@@ -1271,8 +1284,8 @@ void Activate(const Hit& h) {
         }
         case Act::Refresh: if (g_cb.refresh) g_cb.refresh(); break;
         case Act::SelfClean:
-            if (g_confirmClean) { Send({{"self_clean", "start"}}); g_confirmClean = false; }
-            else g_confirmClean = true;
+            if (h.arg == 1 && g_confirmClean) Send({{"self_clean", "start"}});
+            g_confirmClean = h.arg == 1 && !g_confirmClean;  // Start asks first; Start again sends it; Cancel drops it
             break;
         case Act::SleepTimer:
             g_sched.offAt = h.arg ? time(nullptr) + h.arg * 60 : 0;

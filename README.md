@@ -20,9 +20,9 @@ A 3D, Windows-style AC glyph and two lines of text: the room temperature, and wh
 
 - **Animated scene.** The unit is drawn on a wall and its air flows into the room in the mode's colour: cool streams with snowflakes, warm wisps, drying droplets, fan swirls. Louvers follow your up/down and left/right settings.
 - **Power, target temperature and five modes** (Auto, Cool, Dry, Heat, Fan) always in reach.
-- **Controls tab.** One fan-speed ramp (click for a preset, drag for an exact percentage, or Auto); Swing plus five fixed positions for each air direction, drawn as louver diagrams; Eco, Turbo, Sleep, Purifier, Breeze away, Freeze guard, Beep and °F tiles. Anything your unit doesn't support is simply not shown.
+- **Controls tab.** One fan-speed ramp (click for a preset, drag for an exact percentage, or Auto); Swing plus five fixed positions for each air direction, drawn as louver diagrams; Eco, Turbo, Sleep, Purifier, Breeze away, Freeze guard, Beep and °F tiles; and a Self-clean bar that shows when a clean is running. Anything your unit doesn't support is simply not shown.
 - **Schedule tab.** Any number of schedules, each *turn on* or *turn off* either once on a date or repeating on chosen weekdays, plus a sleep timer. A "Next:" line and a 24-hour bar show what happens today.
-- **Details tab.** Live power draw with a 10-minute chart, ring gauges for compressor frequency, current and mains voltage, temperature bars (room, outside, coils, pipe), defrost and fan state, the last unit code, and a Self-clean button.
+- **Details tab.** Live power draw with a 10-minute chart, ring gauges for compressor frequency, current and mains voltage, temperature bars (room, outside, coils, pipe), defrost and fan state, and the last unit code.
 
 <p align="center"><img src="docs/images/tabs.png" alt="Controls, Schedule and Details tabs"></p>
 
@@ -79,7 +79,7 @@ If you use **MSmartHome, NetHome Plus or Midea Air** and your split AC (device t
 
 | Flag | What it does |
 |---|---|
-| `--demo [cool, heat, dry, fan, auto, off, offline, unpaired]` | Runs with made-up data and no network: handy to look around, or for screenshots. Nothing is saved or sent. |
+| `--demo [cool, heat, dry, fan, auto, off, clean, connecting, offline, unpaired]` | Runs with made-up data and no network: handy to look around, or for screenshots. Nothing is saved or sent. |
 | `--theme light` / `--theme dark` | Force the theme (demo and testing). |
 | `--panel` / `--settings` | Open the panel or settings at start. |
 | `--creds FILE` | Use credentials from this file. |

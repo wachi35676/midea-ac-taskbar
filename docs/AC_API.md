@@ -73,7 +73,7 @@ Undocumented groups that answered with non-zero data: **3** (`…0103…00aa…`
 | turbo | ✅ while running; doesn't stick while off |
 | sleep | ✅ while running; doesn't stick while off |
 | display toggle | `toggle_display()` exists, but `supports_display_control` is false: untested |
-| self_clean | `start_self_clean()` exists; **not triggered** (starts a long cycle) |
+| self_clean | `start_self_clean()` exists; **not triggered** from here yet. A clean started elsewhere reads back as `self_clean_active` true with `power` false (2027-01-01) |
 
 Not supported by this unit: humidity / target humidity, breezeless, breeze mild, cascade, fresh air, iECO,
 flash/jet cool, outdoor silent, aux heat, rate select, sound property, filter reminder.

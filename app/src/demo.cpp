@@ -28,6 +28,7 @@ const Scenario kScenarios[] = {
     {L"fan", 5, true, 24.0, 24.8, 27.5, 45, 0, 1, 24.8, 27.5, 27},
     {L"auto", 1, true, 24.0, 23.2, 24.0, 610, 38, 3, 20.5, 30.0, 49},
     {L"off", 4, false, 24.0, 24.6, 19.0, 3, 0, 1, 24.0, 19.0, 19},
+    {L"clean", 4, false, 24.0, 15.4, 13.0, 577, 44, 2, 4.0, 27.0, 30},  // as the real unit reported it
 };
 
 const Scenario& Pick(const std::wstring& mode) {
@@ -56,6 +57,7 @@ Snapshot MakeSnapshot(const std::wstring& mode) {
         s.status = Snapshot::Status::NoCredentials;
         s.hasData = false;
     }
+    s.state.selfCleanActive = mode == L"clean";
     s.ip = "192.168.1.50";
     s.updatedAt = "12:00:00";
 

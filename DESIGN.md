@@ -27,6 +27,7 @@ the left end. It steps past other apps' strips, such as open-battery's, on eithe
      - Fan speed: one rising five-bar ramp. A click picks a preset (20/40/60/80/100 %), a drag sets an exact speed. The value and an Auto button sit beside it.
      - Air direction: for each axis one track with Swing and five fixed positions drawn as louver diagrams, the chosen one lit.
      - Features: up to 4 × 2 tiles (Eco, Turbo, Sleep, Purifier, Breeze away, Freeze guard, Beep, °F). Unsupported ones aren't drawn; tiles that need the unit running are disabled with one caption.
+     - Self-clean: a bar under the tiles. Start asks once (heating and cooling stop meanwhile); while it runs the bar is lit and the strip says `Cleaning`.
    - Schedule:
      - A "Next: turns off at 23:00" line and a 24-hour bar of today's timers (filled dot = on, hollow = off, now as a hairline).
      - Sleep timer: Off, 30 m, 1 h, 2 h or 4 h. The label turns into the countdown and "Off" becomes "Cancel".
@@ -42,7 +43,7 @@ the left end. It steps past other apps' strips, such as open-battery's, on eithe
      - Power card: live watts, peak, and a 10-minute chart.
      - Three ring gauges: compressor Hz (with a dot at the target), current A, mains V.
      - Five temperature bars on one shared -10…80° axis (room, outside, coils, discharge pipe).
-     - Chips for defrost, fan speeds and the last unit code; Refresh and Self-clean (inline confirm).
+     - Chips for defrost, fan speeds and the last unit code; Refresh.
    - Unit codes are shown as errors only after they've stayed for 20 s. A code (25) appeared briefly while the AC was switched on and off, then cleared.
 
 **Desktop widget**: the same panel as a persistent window on the desktop (default: the second screen's bottom right). Draggable by any empty area, position remembered, never takes focus. Settings: size 75–200 % (capped to the screen), background Clear glass / Frosted / Solid, keep on top, lock position, reset.

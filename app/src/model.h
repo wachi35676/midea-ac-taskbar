@@ -76,6 +76,7 @@ inline void Apply(midea::ac::State& s, const midea::ac::Changes& changes) {
         else if (k == "freeze_protection") s.freezeProtection = ParseBool(v);
         else if (k == "fahrenheit") s.fahrenheit = ParseBool(v);
         else if (k == "beep") s.sound = ParseBool(v);
+        else if (k == "self_clean") s.selfCleanActive = v == "start";
     }
 }
 
@@ -129,6 +130,8 @@ inline StripModel Strip(const Snapshot& snap) {
     if (s.errorCode) {
         m.line2 = L"Unit code " + std::to_wstring(s.errorCode);
         m.alert = true;
+    } else if (s.selfCleanActive) {  // the unit reports itself as off during a clean
+        m.line2 = L"Cleaning";
     } else if (!on) {
         m.line2 = L"AC off";
         m.dim = true;
@@ -139,7 +142,7 @@ inline StripModel Strip(const Snapshot& snap) {
     }
     (void)extra;
     m.tooltip = std::wstring(L"Air conditioner: ") +
-                (on ? (s.mode == 5 ? std::wstring(L"fan only") : std::wstring(ModeVerb(s.mode)) + L" to " + Deg(s.targetTemperature)) : L"off");
+                (s.selfCleanActive ? std::wstring(L"self-clean running") : on ? (s.mode == 5 ? std::wstring(L"fan only") : std::wstring(ModeVerb(s.mode)) + L" to " + Deg(s.targetTemperature)) : L"off");
     m.tooltip += L"\n" + room;
     if (s.outdoorTemperature) m.tooltip += L", outside " + Deg(*s.outdoorTemperature);
     if (on && s.outdoorUnitPower) m.tooltip += L"\nDrawing " + Power(*s.outdoorUnitPower);
